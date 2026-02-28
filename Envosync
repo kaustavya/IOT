@@ -1,0 +1,49 @@
+#include <DHT.h>
+
+#define DHTPIN 4
+#define DHTTYPE DHT11
+
+#define MQ_PIN A0
+#define RAIN_PIN A1
+#define LDR_PIN A2
+
+#define BUZZER 8
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BUZZER, OUTPUT);
+  dht.begin();
+}
+
+void loop() {
+
+  int mqValue = analogRead(MQ_PIN);
+  int rainValue = analogRead(RAIN_PIN);
+  int ldrValue = analogRead(LDR_PIN);
+
+  float temp = dht.readTemperature();
+  float hum = dht.readHumidity();
+
+  // ---- ALERT CONDITIONS ----
+  bool gasAlert = mqValue > 400;
+  bool rainAlert = rainValue < 500;   // Rain modules usually go LOW when wet
+  bool tempAlert = temp > 40;
+
+  if (gasAlert || rainAlert || tempAlert) {
+    digitalWrite(BUZZER, LOW);
+  } else {
+    digitalWrite(BUZZER, HIGH);
+  }
+
+  // ---- SERIAL MONITOR ----
+  Serial.print("MQ: "); Serial.print(mqValue);
+  Serial.print(" | Rain: "); Serial.print(rainValue);
+  Serial.print(" | Light: "); Serial.print(ldrValue);
+  Serial.print(" | Temp: "); Serial.print(temp);
+  Serial.print(" | Hum: "); Serial.println(hum);
+
+  delay(2000);
+}
+
